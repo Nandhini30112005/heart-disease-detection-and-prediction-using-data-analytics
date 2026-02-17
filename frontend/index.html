@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Heart Risk Predictor</title>
+  <style>
+    body { font-family: Arial; text-align: center; padding: 20px; }
+    #image-preview { max-width: 300px; margin-top: 20px; }
+    #result { margin-top: 20px; font-size: 22px; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+  <h2>Upload your ECG/Echo Image</h2>
+  <input type="file" id="fileInput" />
+
+  <div>
+      <img id="image-preview" />
+  </div>
+
+  <button onclick="predict()">Predict</button>
+
+  <div id="result"></div>
+
+  <script>
+    const fileInput = document.getElementById("fileInput");
+    const preview = document.getElementById("image-preview");
+    const resultBox = document.getElementById("result");
+    let selectedFile = null;
+
+    fileInput.addEventListener("change", () => {
+        selectedFile = fileInput.files[0];
+        preview.src = URL.createObjectURL(selectedFile);
+    });
+
+    async function predict() {
+        if (!selectedFile) {
+            alert("Choose an image first!");
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("file", selectedFile);
+
+        const response = await fetch("http://127.0.0.1:8000/predict", {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await response.json();
+
+        resultBox.innerHTML = `
+            ❤️ Heart Rate: ${data.heart_rate} bpm<br>
+            📉 HR Variability: ${data.hrv} ms<br>
+            🔍 Risk: <b>${data.risk}</b>
+        `;
+    }
+  </script>
+
+</body>
+</html>
+
